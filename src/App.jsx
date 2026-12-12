@@ -479,7 +479,7 @@ function App() {
 
             <span className="availability">
               <span className="status-dot" />
-              Terbuka untuk peluang kerja
+              Telah mendapatkan magang
             </span>
           </div>
         </section>
