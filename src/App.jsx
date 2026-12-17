@@ -9,17 +9,21 @@ function Reveal({ children, className = '', delay = 0 }) {
   useEffect(() => {
     const el = ref.current
     if (!el) return
+    let timerId
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          setTimeout(() => el.classList.add('visible'), delay)
+          timerId = setTimeout(() => el.classList.add('visible'), delay)
           observer.unobserve(el)
         }
       },
-      { threshold: 0.1 }
+      { threshold: 0.05, rootMargin: '0px 0px -20px 0px' }
     )
     observer.observe(el)
-    return () => observer.disconnect()
+    return () => {
+      observer.disconnect()
+      if (timerId) clearTimeout(timerId)
+    }
   }, [delay])
   return (
     <div ref={ref} className={`reveal ${className}`}>
@@ -272,7 +276,11 @@ function SocialLinks() {
 }
 
 function App() {
-  const [activeSection, setActiveSection] = useState('about')
+  const [activeSection, setActiveSection] = useState(() => {
+    const path = window.location.pathname.replace('/', '')
+    return path && navItems.some(([secId]) => secId === path) ? path : 'about'
+  })
+  const [scrollProgress, setScrollProgress] = useState(0)
   const [theme, setTheme] = useState(() => {
     const savedTheme = localStorage.getItem('portfolio-theme')
     if (savedTheme) {
@@ -323,9 +331,9 @@ function App() {
   useEffect(() => {
     // Handle initial load dengan path (misal /about) tanpa #
     const path = window.location.pathname.replace('/', '')
+    let initialScrollTimer
     if (path && navItems.some(([secId]) => secId === path)) {
-      setActiveSection(path)
-      setTimeout(() => {
+      initialScrollTimer = setTimeout(() => {
         scrollToSection(path, false)
       }, 120)
     }
@@ -352,7 +360,10 @@ function App() {
 
     sections.forEach((section) => observer.observe(section))
 
-    return () => observer.disconnect()
+    return () => {
+      observer.disconnect()
+      if (initialScrollTimer) clearTimeout(initialScrollTimer)
+    }
   }, [])
 
   // Sync URL pathname saat activeSection berubah dari scroll
@@ -362,11 +373,37 @@ function App() {
     }
   }, [activeSection])
 
+  // Track scroll progress bar
+  useEffect(() => {
+    const handleScroll = () => {
+      const scrollTop = window.scrollY
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight
+      const progress = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0
+      setScrollProgress(progress)
+    }
+    handleScroll()
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    return () => window.removeEventListener('scroll', handleScroll)
+  }, [])
+
   return (
     <div className="page">
+      <div
+        className="scroll-progress"
+        style={{ width: `${scrollProgress}%` }}
+        aria-hidden="true"
+      />
       <header className="floating-header">
         <nav className="floating-nav" aria-label="Navigasi utama">
-          <a href="about" className="nav-brand">
+          <a
+            href="/about"
+            className="nav-brand"
+            aria-label="Kembali ke atas"
+            onClick={(e) => {
+              e.preventDefault()
+              navigateTo('about')
+            }}
+          >
             <img src={profileImg} alt="Yudha Wibisana" className="nav-brand-photo" />
           </a>
 
@@ -468,19 +505,27 @@ function App() {
               </div>
 
               <div className="cv-actions" aria-label="Aksi curriculum vitae">
+                <span className="cv-actions-label">CURRICULUM VITAE</span>
+
                 <a
                   href="/certificates/Cv_Yudha-Wibisana.pdf"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="cv-action cv-action-view"
                 >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                    <rect x="8" y="2" width="8" height="4" rx="1" />
-                    <path d="M12 11v6" />
-                    <path d="m9.5 14.5 2.5 2.5 2.5-2.5" />
-                  </svg>
-                  <span>Lihat CV</span>
+                  <span className="cv-action-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                      <rect x="8" y="2" width="8" height="4" rx="1" />
+                      <path d="M12 11v6" />
+                      <path d="m9.5 14.5 2.5 2.5 2.5-2.5" />
+                    </svg>
+                  </span>
+                  <span className="cv-action-copy">
+                    <strong>Lihat CV</strong>
+                    <small>Buka di tab baru</small>
+                  </span>
+                  <span className="cv-action-arrow" aria-hidden="true">↗</span>
                 </a>
 
                 <a
@@ -488,28 +533,54 @@ function App() {
                   download="Cv_Yudha-Wibisana.pdf"
                   className="cv-action cv-action-download"
                 >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M12 3v12" />
-                    <path d="m7 10 5 5 5-5" />
-                    <path d="M5 21h14" />
-                  </svg>
-                  <span>Unduh CV</span>
+                  <span className="cv-action-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M12 3v12" />
+                      <path d="m7 10 5 5 5-5" />
+                      <path d="M5 21h14" />
+                    </svg>
+                  </span>
+                  <span className="cv-action-copy">
+                    <strong>Unduh CV</strong>
+                    <small>Format PDF</small>
+                  </span>
                 </a>
               </div>
 
-              <SocialLinks />
+              <div className="hero-footer-actions">
+                <SocialLinks />
 
-              <div className="intro-actions">
-                <a href="projects" className="secondary-link">
-                  Lihat Proyek Saya ↓
+                <a
+                  href="/projects"
+                  className="secondary-link"
+                  onClick={(e) => {
+                    e.preventDefault()
+                    navigateTo('projects')
+                  }}
+                >
+                  <span>Lihat Proyek Saya</span>
+                  <span className="secondary-link-arrow" aria-hidden="true">↓</span>
                 </a>
               </div>
             </div>
 
-            <div className="hero-image">
-              <img src={profileImg} alt="Yudha Wibisana" />
-              <span className="photo-caption">Yudha Wibisana</span>
-            </div>
+            <aside className="hero-aside">
+              <div className="hero-image">
+                <img src={profileImg} alt="Yudha Wibisana" />
+                <span className="photo-caption">Yudha Wibisana</span>
+              </div>
+
+              <div className="hero-highlights" aria-label="Ringkasan profil">
+                <div className="hero-highlight-item">
+                  <strong>S1</strong>
+                  <span>Informatika · UMB</span>
+                </div>
+                <div className="hero-highlight-item">
+                  <strong>3.66</strong>
+                  <span>IPK / 4.00</span>
+                </div>
+              </div>
+            </aside>
           </div>
 
           <div className="intro-bottom">
@@ -568,10 +639,12 @@ function App() {
             {projects.map((project, i) => (
               <Reveal key={project.number} delay={i * 80}>
                 <article className="project-card">
-                  <div className="project-number">{project.number}</div>
+                  <div className="project-card-top">
+                    <span className="project-number">{project.number}</span>
+                    <p className="project-type">{project.type}</p>
+                  </div>
 
                   <div className="project-content">
-                    <p className="project-type">{project.type}</p>
                     <h3>{project.title}</h3>
 
                     <p className="project-description">
@@ -602,13 +675,20 @@ function App() {
             {experiences.map((experience, i) => (
               <Reveal key={experience.company} delay={i * 100}>
                 <article className="experience-item">
-                  <div className="experience-period">
-                    {experience.period}
+                  <div className="experience-timeline" aria-hidden="true">
+                    <span className="experience-node" />
                   </div>
 
-                  <div>
-                    <h3>{experience.role}</h3>
-                    <p className="company">{experience.company}</p>
+                  <div className="experience-card">
+                    <div className="experience-header">
+                      <div>
+                        <h3>{experience.role}</h3>
+                        <p className="company">{experience.company}</p>
+                      </div>
+                      <div className="experience-period">
+                        {experience.period}
+                      </div>
+                    </div>
 
                     <p className="experience-description">
                       {experience.description}
@@ -621,34 +701,38 @@ function App() {
         </section>
 
         <section id="education" className="block">
-          <div className="section-heading">
-            <span>04 / LATAR BELAKANG</span>
-            <h2>Pendidikan</h2>
-          </div>
+          <Reveal>
+            <div className="section-heading">
+              <span>04 / LATAR BELAKANG</span>
+              <h2>Pendidikan</h2>
+            </div>
+          </Reveal>
 
-          <div className="education-card">
-            <div className="education-info">
-              <div className="education-logo">
-                <img
-                  src="/certificates/Logo-Umb.png"
-                  alt="Logo Universitas Mercu Buana"
-                />
+          <Reveal delay={80}>
+            <div className="education-card">
+              <div className="education-info">
+                <div className="education-logo">
+                  <img
+                    src="/certificates/Logo-Umb.png"
+                    alt="Logo Universitas Mercu Buana"
+                  />
+                </div>
+
+                <div className="education-text">
+                  <span className="education-status">LULUS</span>
+                  <h3>Sarjana Informatika (S1)</h3>
+                  <p>Universitas Mercu Buana</p>
+                </div>
               </div>
 
-              <div className="education-text">
-                <span className="education-status">LULUS</span>
-                <h3>Sarjana Informatika (S1)</h3>
-                <p>Universitas Mercu Buana</p>
+              <div className="education-detail">
+                <span>IPK</span>
+                <strong>
+                  3.66 <small>/ 4.00</small>
+                </strong>
               </div>
             </div>
-
-            <div className="education-detail">
-              <span>IPK</span>
-              <strong>
-                3.66 <small>/ 4.00</small>
-              </strong>
-            </div>
-          </div>
+          </Reveal>
         </section>
 
         <section id="certificates" className="block">
@@ -667,7 +751,7 @@ function App() {
                     {certificate.logo ? (
                       <img
                         src={certificate.logo}
-                        alt="Logo Universitas Mercu Buana"
+                        alt={`Logo ${certificate.issuer}`}
                       />
                     ) : (
                       <span>{certificate.icon}</span>
@@ -704,23 +788,32 @@ function App() {
           </div>
         </section>
 
-        <section id="contact" className="block contact">
-          <span className="contact-eyebrow">
-            PUNYA PROYEK ATAU PELUANG KERJA?
-          </span>
+        <Reveal>
+          <section id="contact" className="block contact">
+            <span className="contact-eyebrow">
+              PUNYA PROYEK ATAU PELUANG KERJA?
+            </span>
 
-          <h2>Mari Terhubung.</h2>
+            <h2>Mari Terhubung.</h2>
 
-          <p>
-            Saya terbuka untuk berdiskusi mengenai peluang kerja,
-            kolaborasi, maupun hal lainnya yang berkaitan dengan teknologi.
-          </p>
+            <p>
+              Saya terbuka untuk berdiskusi mengenai peluang kerja,
+              kolaborasi, maupun hal lainnya yang berkaitan dengan teknologi.
+            </p>
 
-          <SocialLinks />
-        </section>
+            <SocialLinks />
+          </section>
+        </Reveal>
 
         <footer className="footer">
           <p>© {new Date().getFullYear()} Yudha Wibisana</p>
+          <button
+            type="button"
+            className="back-to-top"
+            onClick={() => navigateTo('about')}
+          >
+            Kembali ke atas ↑
+          </button>
         </footer>
       </main>
     </div>
