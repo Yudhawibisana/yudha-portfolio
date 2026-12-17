@@ -293,6 +293,14 @@ function App() {
   }
 
   const scrollToSection = (id, smooth = true) => {
+    if (id === 'about') {
+      window.scrollTo({
+        top: 0,
+        behavior: smooth ? 'smooth' : 'auto',
+      })
+      return
+    }
+
     const el = document.getElementById(id)
     if (el) {
       const headerOffset = window.innerWidth <= 700 ? 75 : 105
