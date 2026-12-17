@@ -39,15 +39,15 @@ const navItems = [
 ]
 
 const techSkills = [
-  { name: 'Laravel', logo: 'https://cdn.simpleicons.org/laravel/FF2D20' },
-  { name: 'PHP', logo: 'https://cdn.simpleicons.org/php/777BB4' },
-  { name: 'JavaScript', logo: 'https://cdn.simpleicons.org/javascript/F7DF1E' },
-  { name: 'React.js', logo: 'https://cdn.simpleicons.org/react/61DAFB' },
-  { name: 'Python', logo: 'https://cdn.simpleicons.org/python/3776AB' },
-  { name: 'MySQL', logo: 'https://cdn.simpleicons.org/mysql/4479A1' },
-  { name: 'Git', logo: 'https://cdn.simpleicons.org/git/F05032' },
-  {name: 'HTML5', logo: 'https://cdn.simpleicons.org/html5/E34F26',},
-  {name: 'CSS3', logo: 'https://cdn.simpleicons.org/css/1572B6',},
+  { name: 'Laravel', logo: '/tech/laravel.svg' },
+  { name: 'PHP', logo: '/tech/php.svg' },
+  { name: 'JavaScript', logo: '/tech/javascript.svg' },
+  { name: 'React.js', logo: '/tech/react.svg' },
+  { name: 'Python', logo: '/tech/python.svg' },
+  { name: 'MySQL', logo: '/tech/mysql.svg' },
+  { name: 'Git', logo: '/tech/git.svg' },
+  { name: 'HTML5', logo: '/tech/html5.svg' },
+  { name: 'CSS3', logo: '/tech/css.svg' },
 ]
 
 const skillGroups = [
