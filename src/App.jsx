@@ -459,6 +459,36 @@ function App() {
                 </div>
               </div>
 
+              <div className="cv-actions" aria-label="Aksi curriculum vitae">
+                <a
+                  href="/certificates/Cv_Yudha-Wibisana.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="cv-action cv-action-view"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                    <rect x="8" y="2" width="8" height="4" rx="1" />
+                    <path d="M12 11v6" />
+                    <path d="m9.5 14.5 2.5 2.5 2.5-2.5" />
+                  </svg>
+                  <span>Lihat CV</span>
+                </a>
+
+                <a
+                  href="/certificates/Cv_Yudha-Wibisana.pdf"
+                  download="Cv_Yudha-Wibisana.pdf"
+                  className="cv-action cv-action-download"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M12 3v12" />
+                    <path d="m7 10 5 5 5-5" />
+                    <path d="M5 21h14" />
+                  </svg>
+                  <span>Unduh CV</span>
+                </a>
+              </div>
+
               <SocialLinks />
 
               <div className="intro-actions">

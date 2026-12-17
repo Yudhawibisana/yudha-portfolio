@@ -831,6 +831,62 @@ section[id] {
   background: var(--accent-soft);
 }
 
+.cv-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.cv-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 9px 15px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1;
+  transition: transform 0.25s ease, background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.cv-action svg {
+  width: 17px;
+  height: 17px;
+}
+
+.cv-action:hover {
+  transform: translateY(-3px);
+}
+
+.cv-action-view {
+  background: var(--accent);
+  color: #ffffff;
+  box-shadow: 0 5px 14px rgba(99, 102, 241, 0.25);
+}
+
+.cv-action-view:hover {
+  background: var(--accent-hover);
+  box-shadow: var(--shadow-accent);
+}
+
+.cv-action-download {
+  border-color: var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+}
+
+.cv-action-download:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
 /* ========================================
    11. PROJECTS
 ======================================== */
@@ -1726,6 +1782,15 @@ section[id] {
 
   .tech-item span {
     font-size: 0.76rem;
+  }
+
+  .cv-actions {
+    justify-content: center;
+  }
+
+  .cv-action {
+    padding: 9px 13px;
+    font-size: 0.78rem;
   }
 
   /* Projects mobile */
