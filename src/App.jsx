@@ -314,6 +314,8 @@ function App() {
     return path && navItems.some(([secId]) => secId === path) ? path : 'about'
   })
   const [scrollProgress, setScrollProgress] = useState(0)
+  const isManualNavRef = useRef(false)
+  const manualNavTimerRef = useRef(null)
   const [theme, setTheme] = useState(() => {
     const savedTheme = localStorage.getItem('portfolio-theme')
     if (savedTheme) {
@@ -355,26 +357,47 @@ function App() {
     }
   }
 
+  const lockScrollSpy = (durationMs = 650) => {
+    isManualNavRef.current = true
+    if (manualNavTimerRef.current) clearTimeout(manualNavTimerRef.current)
+    manualNavTimerRef.current = setTimeout(() => {
+      isManualNavRef.current = false
+    }, durationMs)
+  }
+
   const navigateTo = (id) => {
+    lockScrollSpy(700)
     window.history.pushState('', '', `/${id}`)
     setActiveSection(id)
     scrollToSection(id, true)
   }
 
   useEffect(() => {
-    // Handle initial load dengan path (misal /about) tanpa #
+    // Handle initial load dengan path (misal /experience) tanpa #
     const path = window.location.pathname.replace('/', '')
     let initialScrollTimer
     if (path && navItems.some(([secId]) => secId === path)) {
+      lockScrollSpy(350)
       initialScrollTimer = setTimeout(() => {
         scrollToSection(path, false)
-      }, 120)
+      }, 80)
     }
+
+    const handlePopState = () => {
+      const nextPath = window.location.pathname.replace('/', '')
+      const targetId = navItems.some(([secId]) => secId === nextPath) ? nextPath : 'about'
+      lockScrollSpy(700)
+      setActiveSection(targetId)
+      scrollToSection(targetId, true)
+    }
+
+    window.addEventListener('popstate', handlePopState)
 
     const sections = document.querySelectorAll('main section[id]')
 
     const observer = new IntersectionObserver(
       (entries) => {
+        if (isManualNavRef.current) return
         const visibleSections = entries
           .filter((entry) => entry.isIntersecting)
           .sort(
@@ -387,7 +410,7 @@ function App() {
         }
       },
       {
-        rootMargin: '-100px 0px -50% 0px',
+        rootMargin: '-110px 0px -48% 0px',
       }
     )
 
@@ -395,7 +418,9 @@ function App() {
 
     return () => {
       observer.disconnect()
+      window.removeEventListener('popstate', handlePopState)
       if (initialScrollTimer) clearTimeout(initialScrollTimer)
+      if (manualNavTimerRef.current) clearTimeout(manualNavTimerRef.current)
     }
   }, [])
 
@@ -406,13 +431,21 @@ function App() {
     }
   }, [activeSection])
 
-  // Track scroll progress bar
+  // Track scroll progress bar & top/bottom section edges
   useEffect(() => {
     const handleScroll = () => {
       const scrollTop = window.scrollY
       const docHeight = document.documentElement.scrollHeight - window.innerHeight
       const progress = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0
       setScrollProgress(progress)
+
+      if (!isManualNavRef.current) {
+        if (scrollTop <= 40) {
+          setActiveSection('about')
+        } else if (docHeight > 0 && scrollTop >= docHeight - 30) {
+          setActiveSection('contact')
+        }
+      }
     }
     handleScroll()
     window.addEventListener('scroll', handleScroll, { passive: true })
