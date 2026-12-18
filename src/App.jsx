@@ -146,25 +146,58 @@ const projects = [
 
 const experiences = [
   {
-    period: 'Freelance',
+    category: 'Freelance',
+    tone: 'emerald',
+    period: 'Januari 2026 – November 2026',
+    duration: '11 Bulan',
     role: 'IT Support',
     company: 'PT Global Alfa Solusindo',
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <rect x="2" y="3" width="20" height="14" rx="2" />
+        <path d="M8 21h8" />
+        <path d="M12 17v4" />
+      </svg>
+    ),
     description:
       'Melakukan staging dan konfigurasi CCTV ke NVR, termasuk penggantian HDD pada perangkat NVR. Menangani persiapan laptop dan PC dalam jumlah besar untuk berbagai perusahaan, termasuk penggantian RAM pada laptop.',
+    highlights: ['Staging CCTV & NVR', 'Penggantian HDD & RAM', 'Setup Laptop & PC'],
   },
   {
-    period: 'Organisasi · 2024 – 2025',
-    role: 'Anggota PSDM',
-    company: 'Himpunan Mahasiswa Informatika',
-    description:
-      'Terlibat dalam kegiatan pengembangan sumber daya mahasiswa, pelaksanaan program kerja organisasi, serta kegiatan internal untuk meningkatkan kemampuan dan mempererat hubungan antaranggota.',
-  },
-  {
-    period: 'Magang',
+    category: 'Magang',
+    tone: 'sky',
+    period: 'Mei – Agustus 2025',
+    duration: '4 Bulan',
     role: 'Fullstack Developer',
     company: 'PT Winnicode Garuda Teknologi',
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <polyline points="16 18 22 12 16 6" />
+        <polyline points="8 6 2 12 8 18" />
+      </svg>
+    ),
     description:
       'Mengembangkan website absensi karyawan berbasis web menggunakan Laravel. Terlibat dalam pengembangan fitur aplikasi, pembuatan dan pengelolaan basis data, serta implementasi fungsi pada sisi frontend dan backend untuk mendukung proses pencatatan kehadiran karyawan.',
+    highlights: ['Laravel Fullstack', 'Basis Data & Backend', 'Website Absensi'],
+  },
+  {
+    category: 'Organisasi',
+    tone: 'indigo',
+    period: 'Oktober 2024 – 2025',
+    duration: '1 Tahun',
+    role: 'Anggota PSDM',
+    company: 'Himpunan Mahasiswa Informatika',
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+        <circle cx="9" cy="7" r="4" />
+        <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+      </svg>
+    ),
+    description:
+      'Terlibat dalam kegiatan pengembangan sumber daya mahasiswa, pelaksanaan program kerja organisasi, serta kegiatan internal untuk meningkatkan kemampuan dan mempererat hubungan antaranggota.',
+    highlights: ['Pengembangan SDM', 'Program Kerja', 'Kolaborasi Internal'],
   },
 ]
 
@@ -311,7 +344,7 @@ function App() {
 
     const el = document.getElementById(id)
     if (el) {
-      const headerOffset = window.innerWidth <= 700 ? 75 : 105
+      const headerOffset = window.innerWidth <= 700 ? 86 : 118
       const elementPosition = el.getBoundingClientRect().top
       const offsetPosition = elementPosition + window.pageYOffset - headerOffset
 
@@ -674,25 +707,48 @@ function App() {
           <div className="experience-list">
             {experiences.map((experience, i) => (
               <Reveal key={experience.company} delay={i * 100}>
-                <article className="experience-item">
+                <article className={`experience-item experience-tone-${experience.tone}`}>
                   <div className="experience-timeline" aria-hidden="true">
-                    <span className="experience-node" />
+                    <span className={`experience-node ${i === 0 ? 'experience-node-latest' : ''}`} />
                   </div>
 
                   <div className="experience-card">
                     <div className="experience-header">
-                      <div>
-                        <h3>{experience.role}</h3>
-                        <p className="company">{experience.company}</p>
+                      <div className="experience-title-group">
+                        <span className="experience-role-icon">{experience.icon}</span>
+                        <div>
+                          <h3>{experience.role}</h3>
+                          <p className="company">{experience.company}</p>
+                        </div>
                       </div>
-                      <div className="experience-period">
-                        {experience.period}
+
+                      <div className="experience-meta">
+                        <span className="experience-category">
+                          <span className="experience-category-dot" aria-hidden="true" />
+                          {experience.category}
+                        </span>
+                        <div className="experience-period">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <rect x="3" y="4" width="18" height="18" rx="2" />
+                            <line x1="16" y1="2" x2="16" y2="6" />
+                            <line x1="8" y1="2" x2="8" y2="6" />
+                            <line x1="3" y1="10" x2="21" y2="10" />
+                          </svg>
+                          <span>{experience.period}</span>
+                          <span className="experience-duration">{experience.duration}</span>
+                        </div>
                       </div>
                     </div>
 
                     <p className="experience-description">
                       {experience.description}
                     </p>
+
+                    <ul className="experience-tags" aria-label="Fokus peran">
+                      {experience.highlights.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
                   </div>
                 </article>
               </Reveal>
