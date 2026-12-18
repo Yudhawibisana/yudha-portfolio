@@ -166,8 +166,8 @@ const experiences = [
   {
     category: 'Magang',
     tone: 'sky',
-    period: 'Mei – Agustus 2025',
-    duration: '4 Bulan',
+    period: 'Maret – Agustus 2025',
+    duration: '6 Bulan',
     role: 'Fullstack Developer',
     company: 'PT Winnicode Garuda Teknologi',
     icon: (
