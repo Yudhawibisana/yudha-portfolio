@@ -676,9 +676,9 @@ function App() {
                 <span className="eyebrow-highlight">S1 Informatika · Universitas Mercu Buana</span>
               </p>
 
-              <h1>
-                <span className="h1-prompt">$</span> Pengembangan Web{' '}
-                <span className="h1-operator">&amp;&amp;</span> Dukungan TI.
+              <h1 className="hero-display">
+                PENGEMBANGAN WEB
+                <span className="hero-display-outline">& DUKUNGAN TI.</span>
               </h1>
 
               <div className="prose">
@@ -787,6 +787,14 @@ function App() {
               <div className="hero-image">
                 <img src={profileImg} alt="Yudha Wibisana" />
                 <span className="photo-caption">Yudha Wibisana</span>
+              </div>
+
+              <div className="hero-available">
+                <span className="hero-available-dot" />
+                <div>
+                  <strong>Available for</strong>
+                  <span>Full-time · Freelance · Magang</span>
+                </div>
               </div>
 
               <div className="hero-highlights" aria-label="Ringkasan profil">
