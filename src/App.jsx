@@ -10,12 +10,6 @@ function handleCardSpotlight(event) {
   event.currentTarget.style.setProperty('--my', `${event.clientY - rect.top}px`)
 }
 
-const heroRoles = [
-  'Fullstack Web Developer',
-  'IT Support & Jaringan',
-  'Laravel & React Builder',
-]
-
 const projectCategories = ['Semua', 'Tugas Akhir', 'Aplikasi Web', 'Proyek Magang']
 
 // Reveal wrapper component
@@ -331,7 +325,6 @@ function App() {
   const [scrollProgress, setScrollProgress] = useState(0)
   const [isScrolled, setIsScrolled] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const [roleIndex, setRoleIndex] = useState(0)
   const [projectFilter, setProjectFilter] = useState('Semua')
   const [previewCert, setPreviewCert] = useState(null)
   const [copiedKey, setCopiedKey] = useState('')
@@ -427,14 +420,6 @@ function App() {
   }, [])
 
   const activeNavLabel = navItems.find(([id]) => id === activeSection)?.[1] || 'Tentang Saya'
-
-  // Calm hero role rotator
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setRoleIndex((prev) => (prev + 1) % heroRoles.length)
-    }, 3200)
-    return () => clearInterval(interval)
-  }, [])
 
   // Certificate preview modal Escape & body scroll lock
   useEffect(() => {
@@ -694,14 +679,6 @@ function App() {
               </p>
 
               <h1>Pengembangan Web & Dukungan TI.</h1>
-
-              <div className="hero-role-rotator" aria-live="polite">
-                <span className="hero-role-dot" aria-hidden="true" />
-                <span className="hero-role-prefix">Fokus saat ini:</span>
-                <span key={heroRoles[roleIndex]} className="hero-role-text">
-                  {heroRoles[roleIndex]}
-                </span>
-              </div>
 
               <div className="prose">
                 <p>

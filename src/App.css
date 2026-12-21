@@ -5,24 +5,24 @@
 ======================================== */
 
 :root {
-  --bg: #f4f6fc;
-  --surface: #ffffff;
-  --surface-subtle: #f8faff;
-  --ink: #0f172a;
-  --ink-soft: #334155;
-  --muted: #64748b;
-  --line: #e2e8f0;
-  --line-strong: #cbd5e1;
+  --bg: #faf8f4;
+  --surface: #fffdf9;
+  --surface-subtle: #f4f1ea;
+  --ink: #1c2b2a;
+  --ink-soft: #3d4f4d;
+  --muted: #6b7f7c;
+  --line: #e5e0d5;
+  --line-strong: #cfc8b8;
 
-  --accent: #0d9488;
-  --accent-hover: #0f766e;
-  --accent-soft: rgba(13, 148, 136, 0.08);
-  --accent-glass: rgba(13, 148, 136, 0.1);
-  --accent-2: #0f766e;
-  --accent-gradient: linear-gradient(135deg, #0d9488, #0d9488);
+  --accent: #0f766e;
+  --accent-hover: #115e59;
+  --accent-soft: rgba(15, 118, 110, 0.08);
+  --accent-glass: rgba(15, 118, 110, 0.1);
+  --accent-2: #b45309;
+  --accent-gradient: linear-gradient(135deg, #0f766e, #0f766e);
 
-  --green: #10b981;
-  --green-soft: rgba(16, 185, 129, 0.12);
+  --green: #b45309;
+  --green-soft: rgba(180, 83, 9, 0.1);
 
   --heading: 'Space Grotesk', sans-serif;
   --body: 'DM Sans', sans-serif;
@@ -36,24 +36,24 @@
 }
 
 [data-theme='dark'] {
-  --bg: #070a12;
-  --surface: #0f1624;
-  --surface-subtle: #151e30;
-  --ink: #f8fafc;
-  --ink-soft: #cbd5e1;
-  --muted: #94a3b8;
-  --line: #1e293b;
-  --line-strong: #334155;
+  --bg: #101615;
+  --surface: #1a2321;
+  --surface-subtle: #22302d;
+  --ink: #f1efe9;
+  --ink-soft: #c8d2cf;
+  --muted: #93a5a1;
+  --line: #2a3a37;
+  --line-strong: #3d524e;
 
   --accent: #2dd4bf;
   --accent-hover: #14b8a6;
   --accent-soft: rgba(45, 212, 191, 0.1);
   --accent-glass: rgba(45, 212, 191, 0.16);
-  --accent-2: #14b8a6;
+  --accent-2: #f59e0b;
   --accent-gradient: linear-gradient(135deg, #2dd4bf, #2dd4bf);
 
-  --green: #34d399;
-  --green-soft: rgba(52, 211, 153, 0.14);
+  --green: #fbbf24;
+  --green-soft: rgba(251, 191, 36, 0.12);
 
   --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.35), 0 1px 4px rgba(0, 0, 0, 0.25);
   --shadow-md: 0 14px 38px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.35);
@@ -77,9 +77,9 @@ body {
   min-height: 100vh;
   overflow-x: clip;
   background:
-    radial-gradient(ellipse 75% 45% at 12% 8%, rgba(13, 148, 136, 0.07), transparent),
-    radial-gradient(ellipse 55% 40% at 88% 12%, rgba(15, 118, 110, 0.05), transparent),
-    radial-gradient(ellipse 50% 50% at 55% 85%, rgba(16, 185, 129, 0.04), transparent),
+    radial-gradient(ellipse 75% 45% at 12% 8%, rgba(15, 118, 110, 0.05), transparent),
+    radial-gradient(ellipse 55% 40% at 88% 12%, rgba(180, 83, 9, 0.03), transparent),
+    radial-gradient(ellipse 50% 50% at 55% 85%, rgba(15, 118, 110, 0.03), transparent),
     var(--bg);
   color: var(--ink);
   font-family: var(--body);
@@ -92,9 +92,9 @@ body {
 
 [data-theme='dark'] body {
   background:
-    radial-gradient(ellipse 75% 45% at 12% 8%, rgba(45, 212, 191, 0.08), transparent),
-    radial-gradient(ellipse 55% 40% at 88% 12%, rgba(20, 184, 166, 0.06), transparent),
-    radial-gradient(ellipse 50% 50% at 55% 85%, rgba(52, 211, 153, 0.04), transparent),
+    radial-gradient(ellipse 75% 45% at 12% 8%, rgba(45, 212, 191, 0.06), transparent),
+    radial-gradient(ellipse 55% 40% at 88% 12%, rgba(251, 191, 36, 0.04), transparent),
+    radial-gradient(ellipse 50% 50% at 55% 85%, rgba(45, 212, 191, 0.04), transparent),
     var(--bg);
 }
 
@@ -142,12 +142,12 @@ button:focus-visible {
   position: relative;
   min-height: 100vh;
   overflow-x: clip;
-  background-image: radial-gradient(rgba(13, 148, 136, 0.09) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(15, 118, 110, 0.06) 1px, transparent 1px);
   background-size: 28px 28px;
 }
 
 [data-theme='dark'] .page {
-  background-image: radial-gradient(rgba(148, 163, 184, 0.07) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(45, 212, 191, 0.05) 1px, transparent 1px);
 }
 
 /* Calm ambient background orbs */
@@ -634,46 +634,6 @@ section[id] {
   animation-delay: 0.08s;
 }
 
-.hero-role-rotator {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 18px;
-  padding: 5px 13px;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  box-shadow: var(--shadow-sm);
-  font-size: 0.8rem;
-  transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
-}
-
-.hero-role-rotator:hover {
-  transform: translateY(-1px);
-  border-color: rgba(13, 148, 136, 0.35);
-  box-shadow: 0 6px 18px rgba(13, 148, 136, 0.14);
-}
-
-.hero-role-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-soft);
-  flex-shrink: 0;
-}
-
-.hero-role-prefix {
-  color: var(--muted);
-  font-weight: 500;
-}
-
-.hero-role-text {
-  color: var(--ink);
-  font-family: var(--heading);
-  font-weight: 700;
-  animation: roleFadeSlide 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
 
 .prose {
   max-width: 580px;
