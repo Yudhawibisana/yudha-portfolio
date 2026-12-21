@@ -1103,26 +1103,6 @@ function App() {
             <div className="contact-quick-actions">
               <button
                 type="button"
-                className={`quick-copy-btn ${copiedKey === 'wa' ? 'copied' : ''}`}
-                onClick={() => handleCopyText('wa', '085899557426')}
-              >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  {copiedKey === 'wa' ? (
-                    <polyline points="20 6 9 17 4 12" />
-                  ) : (
-                    <>
-                      <rect x="9" y="9" width="13" height="13" rx="2" />
-                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-                    </>
-                  )}
-                </svg>
-                <span>
-                  {copiedKey === 'wa' ? 'Nomor WA Tersalin!' : 'Salin No. WA (0858-9955-7426)'}
-                </span>
-              </button>
-
-              <button
-                type="button"
                 className={`quick-copy-btn ${copiedKey === 'link' ? 'copied' : ''}`}
                 onClick={() => handleCopyText('link', window.location.origin)}
               >
