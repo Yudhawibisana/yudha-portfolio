@@ -337,9 +337,7 @@ function App() {
     if (savedTheme) {
       return savedTheme
     }
-    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
-      ? 'dark'
-      : 'light'
+    return 'dark'
   })
 
   useEffect(() => {
@@ -674,11 +672,14 @@ function App() {
           <div className="hero-layout">
             <div className="hero-text">
               <p className="eyebrow">
-                Halo, saya Yudha Wibisana, lulusan S1 Informatika dari
-                Universitas Mercu Buana.
+                <span className="eyebrow-comment">// Halo, saya Yudha Wibisana —</span>
+                <span className="eyebrow-highlight">S1 Informatika · Universitas Mercu Buana</span>
               </p>
 
-              <h1>Pengembangan Web & Dukungan TI.</h1>
+              <h1>
+                <span className="h1-prompt">$</span> Pengembangan Web{' '}
+                <span className="h1-operator">&amp;&amp;</span> Dukungan TI.
+              </h1>
 
               <div className="prose">
                 <p>
@@ -814,7 +815,7 @@ function App() {
         <section id="skills" className="block">
           <Reveal>
             <div className="section-heading">
-              <span>01 / KEMAMPUAN</span>
+              <span>~/skills</span>
               <h2>Keahlian</h2>
             </div>
           </Reveal>
@@ -849,7 +850,7 @@ function App() {
           <Reveal>
             <div className="section-heading section-heading-row">
               <div>
-                <span>02 / HASIL KARYA</span>
+                <span>~/projects</span>
                 <h2>Proyek</h2>
               </div>
 
@@ -911,7 +912,7 @@ function App() {
         <section id="experience" className="block">
           <Reveal>
             <div className="section-heading">
-              <span>03 / RIWAYAT KEGIATAN</span>
+              <span>~/experience</span>
               <h2>Pengalaman</h2>
             </div>
           </Reveal>
@@ -971,7 +972,7 @@ function App() {
         <section id="education" className="block">
           <Reveal>
             <div className="section-heading">
-              <span>04 / LATAR BELAKANG</span>
+              <span>~/education</span>
               <h2>Pendidikan</h2>
             </div>
           </Reveal>
@@ -1006,7 +1007,7 @@ function App() {
         <section id="certificates" className="block">
           <Reveal>
             <div className="section-heading">
-              <span>05 / SERTIFIKASI</span>
+              <span>~/certificates</span>
               <h2>Sertifikat</h2>
             </div>
           </Reveal>
@@ -1065,7 +1066,7 @@ function App() {
         <Reveal>
           <section id="contact" className="block contact spotlight-card" onMouseMove={handleCardSpotlight}>
             <span className="contact-eyebrow">
-              PUNYA PROYEK ATAU PELUANG KERJA?
+              // PUNYA PROYEK ATAU PELUANG KERJA?
             </span>
 
             <h2>Mari Terhubung.</h2>
