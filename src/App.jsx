@@ -3,6 +3,21 @@ import { useEffect, useState, useRef } from 'react'
 import profileImg from './assets/Ydha_foto.png'
 import './App.css'
 
+// Spotlight hover helper for subtle cursor-following radial glow on cards
+function handleCardSpotlight(event) {
+  const rect = event.currentTarget.getBoundingClientRect()
+  event.currentTarget.style.setProperty('--mx', `${event.clientX - rect.left}px`)
+  event.currentTarget.style.setProperty('--my', `${event.clientY - rect.top}px`)
+}
+
+const heroRoles = [
+  'Fullstack Web Developer',
+  'IT Support & Jaringan',
+  'Laravel & React Builder',
+]
+
+const projectCategories = ['Semua', 'Tugas Akhir', 'Aplikasi Web', 'Proyek Magang']
+
 // Reveal wrapper component
 function Reveal({ children, className = '', delay = 0 }) {
   const ref = useRef(null)
@@ -314,8 +329,14 @@ function App() {
     return path && navItems.some(([secId]) => secId === path) ? path : 'about'
   })
   const [scrollProgress, setScrollProgress] = useState(0)
+  const [isScrolled, setIsScrolled] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [roleIndex, setRoleIndex] = useState(0)
+  const [projectFilter, setProjectFilter] = useState('Semua')
+  const [previewCert, setPreviewCert] = useState(null)
+  const [copiedKey, setCopiedKey] = useState('')
   const headerRef = useRef(null)
+  const copyTimerRef = useRef(null)
   const isManualNavRef = useRef(false)
   const manualNavTimerRef = useRef(null)
   const [theme, setTheme] = useState(() => {
@@ -407,6 +428,60 @@ function App() {
 
   const activeNavLabel = navItems.find(([id]) => id === activeSection)?.[1] || 'Tentang Saya'
 
+  // Calm hero role rotator
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setRoleIndex((prev) => (prev + 1) % heroRoles.length)
+    }, 3200)
+    return () => clearInterval(interval)
+  }, [])
+
+  // Certificate preview modal Escape & body scroll lock
+  useEffect(() => {
+    if (!previewCert) return
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setPreviewCert(null)
+      }
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [previewCert])
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current)
+    }
+  }, [])
+
+  const handleCopyText = async (key, text) => {
+    try {
+      await navigator.clipboard.writeText(text)
+    } catch {
+      const textarea = document.createElement('textarea')
+      textarea.value = text
+      textarea.style.position = 'fixed'
+      textarea.style.opacity = '0'
+      document.body.appendChild(textarea)
+      textarea.select()
+      document.execCommand('copy')
+      document.body.removeChild(textarea)
+    }
+    setCopiedKey(key)
+    if (copyTimerRef.current) clearTimeout(copyTimerRef.current)
+    copyTimerRef.current = setTimeout(() => setCopiedKey(''), 2200)
+  }
+
+  const filteredProjects =
+    projectFilter === 'Semua'
+      ? projects
+      : projects.filter((project) => project.type === projectFilter)
+
   useEffect(() => {
     // Handle initial load dengan path (misal /experience) tanpa #
     const path = window.location.pathname.replace('/', '')
@@ -473,6 +548,7 @@ function App() {
       const docHeight = document.documentElement.scrollHeight - window.innerHeight
       const progress = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0
       setScrollProgress(progress)
+      setIsScrolled(scrollTop > 24)
 
       if (!isManualNavRef.current) {
         if (scrollTop <= 40) {
@@ -489,12 +565,16 @@ function App() {
 
   return (
     <div className="page">
+      <div className="ambient-bg" aria-hidden="true">
+        <span className="ambient-orb ambient-orb-1" />
+        <span className="ambient-orb ambient-orb-2" />
+      </div>
       <div
         className="scroll-progress"
         style={{ width: `${scrollProgress}%` }}
         aria-hidden="true"
       />
-      <header className="floating-header" ref={headerRef}>
+      <header className={`floating-header ${isScrolled ? 'scrolled' : ''}`} ref={headerRef}>
         <nav className="floating-nav" aria-label="Navigasi utama">
           <a
             href="/about"
@@ -614,6 +694,14 @@ function App() {
               </p>
 
               <h1>Pengembangan Web & Dukungan TI.</h1>
+
+              <div className="hero-role-rotator" aria-live="polite">
+                <span className="hero-role-dot" aria-hidden="true" />
+                <span className="hero-role-prefix">Fokus saat ini:</span>
+                <span key={heroRoles[roleIndex]} className="hero-role-text">
+                  {heroRoles[roleIndex]}
+                </span>
+              </div>
 
               <div className="prose">
                 <p>
@@ -757,7 +845,7 @@ function App() {
           <div className="skill-groups">
             {skillGroups.map((group, i) => (
               <Reveal key={group.title} delay={i * 100}>
-                <article className="skill-group">
+                <article className="skill-group spotlight-card" onMouseMove={handleCardSpotlight}>
                   <div className="skill-group-heading">
                     <span className="skill-group-icon">{group.icon}</span>
                     <div>
@@ -782,36 +870,63 @@ function App() {
 
         <section id="projects" className="block">
           <Reveal>
-            <div className="section-heading">
-              <span>02 / HASIL KARYA</span>
-              <h2>Proyek</h2>
+            <div className="section-heading section-heading-row">
+              <div>
+                <span>02 / HASIL KARYA</span>
+                <h2>Proyek</h2>
+              </div>
+
+              <div className="filter-tabs" role="tablist" aria-label="Filter kategori proyek">
+                {projectCategories.map((category) => {
+                  const count =
+                    category === 'Semua'
+                      ? projects.length
+                      : projects.filter((p) => p.type === category).length
+                  return (
+                    <button
+                      key={category}
+                      type="button"
+                      role="tab"
+                      aria-selected={projectFilter === category}
+                      className={`filter-tab ${projectFilter === category ? 'active' : ''}`}
+                      onClick={() => setProjectFilter(category)}
+                    >
+                      <span>{category}</span>
+                      <span className="filter-tab-count">{count}</span>
+                    </button>
+                  )
+                })}
+              </div>
             </div>
           </Reveal>
 
           <div className="project-list">
-            {projects.map((project, i) => (
-              <Reveal key={project.number} delay={i * 80}>
-                <article className="project-card">
-                  <div className="project-card-top">
-                    <span className="project-number">{project.number}</span>
-                    <p className="project-type">{project.type}</p>
-                  </div>
+            {filteredProjects.map((project, i) => (
+              <article
+                key={`${projectFilter}-${project.number}`}
+                className="project-card spotlight-card project-card-enter"
+                style={{ animationDelay: `${i * 60}ms` }}
+                onMouseMove={handleCardSpotlight}
+              >
+                <div className="project-card-top">
+                  <span className="project-number">{project.number}</span>
+                  <p className="project-type">{project.type}</p>
+                </div>
 
-                  <div className="project-content">
-                    <h3>{project.title}</h3>
+                <div className="project-content">
+                  <h3>{project.title}</h3>
 
-                    <p className="project-description">
-                      {project.description}
-                    </p>
+                  <p className="project-description">
+                    {project.description}
+                  </p>
 
-                    <ul className="tags">
-                      {project.tech.map((tech) => (
-                        <li key={tech}>{tech}</li>
-                      ))}
-                    </ul>
-                  </div>
-                </article>
-              </Reveal>
+                  <ul className="tags">
+                    {project.tech.map((tech) => (
+                      <li key={tech}>{tech}</li>
+                    ))}
+                  </ul>
+                </div>
+              </article>
             ))}
           </div>
         </section>
@@ -832,7 +947,7 @@ function App() {
                     <span className={`experience-node ${i === 0 ? 'experience-node-latest' : ''}`} />
                   </div>
 
-                  <div className="experience-card">
+                  <div className="experience-card spotlight-card" onMouseMove={handleCardSpotlight}>
                     <div className="experience-header">
                       <div className="experience-title-group">
                         <span className="experience-role-icon">{experience.icon}</span>
@@ -885,7 +1000,7 @@ function App() {
           </Reveal>
 
           <Reveal delay={80}>
-            <div className="education-card">
+            <div className="education-card spotlight-card" onMouseMove={handleCardSpotlight}>
               <div className="education-info">
                 <div className="education-logo">
                   <img
@@ -922,7 +1037,7 @@ function App() {
           <div className="certificate-list">
             {certificates.map((certificate, i) => (
               <Reveal key={certificate.title} delay={i * 70}>
-                <article className="certificate-card">
+                <article className="certificate-card spotlight-card" onMouseMove={handleCardSpotlight}>
                   <div className="certificate-icon">
                     {certificate.logo ? (
                       <img
@@ -945,6 +1060,12 @@ function App() {
                         target="_blank"
                         rel="noopener noreferrer"
                         className="certificate-button"
+                        onClick={(e) => {
+                          if (window.innerWidth > 768) {
+                            e.preventDefault()
+                            setPreviewCert(certificate)
+                          }
+                        }}
                       >
                         <span>Lihat Sertifikat ↗</span>
                       </a>
@@ -965,7 +1086,7 @@ function App() {
         </section>
 
         <Reveal>
-          <section id="contact" className="block contact">
+          <section id="contact" className="block contact spotlight-card" onMouseMove={handleCardSpotlight}>
             <span className="contact-eyebrow">
               PUNYA PROYEK ATAU PELUANG KERJA?
             </span>
@@ -978,6 +1099,48 @@ function App() {
             </p>
 
             <SocialLinks />
+
+            <div className="contact-quick-actions">
+              <button
+                type="button"
+                className={`quick-copy-btn ${copiedKey === 'wa' ? 'copied' : ''}`}
+                onClick={() => handleCopyText('wa', '085899557426')}
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  {copiedKey === 'wa' ? (
+                    <polyline points="20 6 9 17 4 12" />
+                  ) : (
+                    <>
+                      <rect x="9" y="9" width="13" height="13" rx="2" />
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                    </>
+                  )}
+                </svg>
+                <span>
+                  {copiedKey === 'wa' ? 'Nomor WA Tersalin!' : 'Salin No. WA (0858-9955-7426)'}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                className={`quick-copy-btn ${copiedKey === 'link' ? 'copied' : ''}`}
+                onClick={() => handleCopyText('link', window.location.origin)}
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  {copiedKey === 'link' ? (
+                    <polyline points="20 6 9 17 4 12" />
+                  ) : (
+                    <>
+                      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                    </>
+                  )}
+                </svg>
+                <span>
+                  {copiedKey === 'link' ? 'Link Portofolio Tersalin!' : 'Salin Link Portofolio'}
+                </span>
+              </button>
+            </div>
           </section>
         </Reveal>
 
@@ -992,6 +1155,58 @@ function App() {
           </button>
         </footer>
       </main>
+
+      {previewCert && (
+        <div
+          className="cert-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="cert-modal-title"
+          onClick={() => setPreviewCert(null)}
+        >
+          <div className="cert-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="cert-modal-header">
+              <div className="cert-modal-title-wrap">
+                <h3 id="cert-modal-title">{previewCert.title}</h3>
+                <p>{previewCert.issuer}</p>
+              </div>
+
+              <div className="cert-modal-actions">
+                <a
+                  href={previewCert.file}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="cert-modal-btn cert-modal-btn-primary"
+                >
+                  Buka Tab Baru ↗
+                </a>
+                <a
+                  href={previewCert.file}
+                  download
+                  className="cert-modal-btn"
+                >
+                  ↓ Unduh
+                </a>
+                <button
+                  type="button"
+                  className="cert-modal-close"
+                  onClick={() => setPreviewCert(null)}
+                  aria-label="Tutup pratinjau sertifikat"
+                >
+                  ✕
+                </button>
+              </div>
+            </div>
+
+            <div className="cert-modal-body">
+              <iframe
+                src={previewCert.file}
+                title={previewCert.title}
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
